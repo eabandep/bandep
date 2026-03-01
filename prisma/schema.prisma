@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Neighborhood {
+  id        String  @id @default(cuid())
+  name      String  @unique
+  whatsappLink String?
+  users     User[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id            String  @id @default(cuid())
+  name          String
+  phone         String  @unique
+  email         String?
+  neighborhoodId String?
+  neighborhood  Neighborhood? @relation(fields: [neighborhoodId], references: [id])
+  role          String? // "Gönüllü" vb.
+  isActive      Boolean @default(true)
+  isCompleted   Boolean @default(false)
+
+  // Terms / consent
+  step1TermsAccepted Boolean @default(false)
+  step1TermsVersion  String?
+  step1TermsAcceptedAt DateTime?
+  step2TermsAccepted Boolean @default(false)
+  step2TermsVersion  String?
+  step2TermsAcceptedAt DateTime?
+
+  photoConsent Boolean @default(false)
+  photoPath    String?
+  photoMime    String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  emergencyReports EmergencyReport[]
+  attendance Attendance[]
+}
+
+model SiteSetting {
+  id String @id
+  announcement String?
+  // terms texts controlled by admin
+  step1TermsText String?
+  step1TermsVersion String?
+  step1TermsEffectiveAt DateTime?
+  step2TermsText String?
+  step2TermsVersion String?
+  step2TermsEffectiveAt DateTime?
+
+  // emergency mode
+  emergencyMode Boolean @default(false)
+  emergencyMessage String?
+  emergencyUpdatedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model NewsPost {
+  id String @id @default(cuid())
+  title String
+  body String
+  coverImageUrl String?
+  publishedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model EmergencyReport {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+
+  status String // ok | need_help | helping
+  lat Float?
+  lng Float?
+  note String?
+
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([status])
+}
+
+model Attendance {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+
+  date DateTime @default(now())
+  status String // PRESENT / ABSENT
+  note String?
+
+  @@index([date])
+}

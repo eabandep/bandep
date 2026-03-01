@@ -1,0 +1,7 @@
+bandep.org {
+  reverse_proxy localhost:3000
+}
+
+bandep.com {
+  redir https://bandep.org{uri}
+}
